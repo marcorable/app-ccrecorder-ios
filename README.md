@@ -6,7 +6,7 @@
   <a href="https://apps.apple.com/kr/app/casualconversation/id1642134370"><img alt="App Store" src="https://img.shields.io/badge/App_Store-1.1.0-0D96F6?logo=appstore"></a>
   <img alt="iOS 18+" src="https://img.shields.io/badge/iOS-18.0%2B-000000?logo=apple">
   <img alt="Swift 5" src="https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white">
-  <img alt="Xcode 26.2" src="https://img.shields.io/badge/Xcode-26.2-147EFB?logo=xcode&logoColor=white">
+  <img alt="Xcode 27.2" src="https://img.shields.io/badge/Xcode-27.2-147EFB?logo=xcode&logoColor=white">
 </p>
 
 ## 앱 소개
@@ -62,8 +62,8 @@ v2는 Tuist workspace에서 App, Presentation, Domain, Data 레이어를 구성�
 
 ### 요구 사항
 
-- Xcode 26.2 이상
-- Tuist 4.203.1 이상
+- Xcode 27.2 이상
+- Tuist 4.218.5 이상
 - iOS 18.0 이상
 - 녹음 기능을 실행할 기기의 마이크 권한
 
@@ -87,7 +87,7 @@ xcodebuild build \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-Xcode Cloud에서는 post-clone 단계에 Tuist 4.203.1을 설치하고 Git에서 제외된 `CCRecorder.xcworkspace`를 생성한 뒤 `App` 스킴을 빌드합니다.
+Xcode Cloud에서는 post-clone 단계에 `.mise.toml`의 Tuist 4.218.5를 설치하고 Git에서 제외된 `CCRecorder.xcworkspace`와 JSON 기반 `project.xcproj`를 생성한 뒤 `App` 스킴을 빌드합니다. Xcode Cloud 워크플로도 Xcode 27.2 이상을 선택해야 합니다.
 
 ## 테스트
 

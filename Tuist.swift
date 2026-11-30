@@ -3,6 +3,9 @@ import ProjectDescription
 
 let tuist = Tuist(
     project: .tuist(
-        generationOptions: .options(includeGenerateScheme: false)
+        generationOptions: .options(
+            includeGenerateScheme: false,
+            projectFormat: .xcproj
+        )
     )
 )
