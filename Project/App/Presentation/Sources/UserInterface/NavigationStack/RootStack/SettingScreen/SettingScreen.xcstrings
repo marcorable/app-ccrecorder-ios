@@ -166,50 +166,6 @@
         }
       }
     },
-    "teamSection.button.github":  {
-      "extractionState":  "manual",
-      "localizations":  {
-        "ko":  {
-          "stringUnit":  {
-            "state":  "translated",
-            "value":  "GitHub"
-          }
-        }
-      }
-    },
-    "teamSection.label.ios_role":  {
-      "extractionState":  "manual",
-      "localizations":  {
-        "ko":  {
-          "stringUnit":  {
-            "state":  "translated",
-            "value":  "Team Leader · iOS Development"
-          }
-        }
-      }
-    },
-    "teamSection.label.project_role":  {
-      "extractionState":  "manual",
-      "localizations":  {
-        "ko":  {
-          "stringUnit":  {
-            "state":  "translated",
-            "value":  "Project Management"
-          }
-        }
-      }
-    },
-    "teamSection.title.section":  {
-      "extractionState":  "manual",
-      "localizations":  {
-        "ko":  {
-          "stringUnit":  {
-            "state":  "translated",
-            "value":  "Team Marcoda"
-          }
-        }
-      }
-    },
     "title.navigation":  {
       "extractionState":  "manual",
       "localizations":  {

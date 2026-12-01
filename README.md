@@ -137,8 +137,3 @@ v2는 App Store의 v1과 동일한 Bundle ID(`com.pseapplications.CasualConversa
 - 기존 대화, 노트, 녹음 파일을 안전하게 이전합니다.
 - 녹음과 재생 제어를 개선하고 재생 속도 및 건너뛰기 설정을 추가했습니다.
 - 빈 목록 안내와 오류 처리를 개선했습니다.
-
-## 팀
-
-- [Marco](https://github.com/Marcorable) — Team Leader · iOS Development
-- [Coda](https://github.com/dacodaco) — Project Management

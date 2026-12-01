@@ -12,7 +12,6 @@ enum SettingScreen {
             Form {
                 GeneralSection(store: store)
                 InformationSection(appVersion: store.appVersion)
-                TeamSection()
             }
             .navigationTitle(String(localized: .SettingScreen.titleNavigation))
             .navigationBarTitleDisplayMode(.inline)
