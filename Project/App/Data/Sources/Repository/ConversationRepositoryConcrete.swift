@@ -80,7 +80,7 @@ extension ConversationRepositoryConcrete: ConversationRepository {
             FetchDescriptor<Conversation.Record>()
         )
         records
-            .filter { idSet.contains($0.id) }
+            .filter({ idSet.contains($0.id) })
             .forEach(modelContext.delete)
         do {
             try modelContext.save()

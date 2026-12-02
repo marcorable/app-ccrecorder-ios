@@ -12,11 +12,11 @@ extension AppCheckService: Service {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]?
     ) -> Bool {
-        #if DEBUG
+#if DEBUG
         let providerFactory = AppCheckDebugProviderFactory()
-        #else
+#else
         let providerFactory = AppAttestProviderFactory()
-        #endif
+#endif
 
         AppCheck.setAppCheckProviderFactory(providerFactory)
         return true

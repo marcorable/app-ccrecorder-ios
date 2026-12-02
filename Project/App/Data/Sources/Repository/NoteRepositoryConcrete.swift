@@ -58,7 +58,7 @@ extension NoteRepositoryConcrete: NoteRepository {
         let idSet = Set(ids)
         let records = try modelContext.fetch(FetchDescriptor<Note.Record>())
         records
-            .filter { idSet.contains($0.id) }
+            .filter({ idSet.contains($0.id) })
             .forEach(modelContext.delete)
         do {
             try modelContext.save()

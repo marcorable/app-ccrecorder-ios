@@ -47,8 +47,8 @@ private extension NoteDetailScreen.SentenceContent {
                     .background(
                         Color(
                             asset: colorScheme == .dark
-                            ? Asset.Surface.Background.primary
-                            : Asset.Surface.Background.grouped
+                                ? Asset.Surface.Background.primary
+                                : Asset.Surface.Background.grouped
                         )
                         .clipShape(.rect(cornerRadius: 15))
                     )

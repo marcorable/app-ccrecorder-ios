@@ -52,6 +52,7 @@ extension NoteBoard.Row {
             switch isDone {
                 case true:
                     translation
+
                 case false:
                     if isVocabulary {
                         .init(

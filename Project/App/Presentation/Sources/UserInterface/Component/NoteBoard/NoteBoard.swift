@@ -37,8 +37,8 @@ struct NoteBoard: View {
                             onDelete(
                                 offsets.compactMap({ index in
                                     rows.indices.contains(index)
-                                    ? rows[index].id
-                                    : nil
+                                        ? rows[index].id
+                                        : nil
                                 })
                             )
                         }

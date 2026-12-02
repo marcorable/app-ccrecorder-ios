@@ -2,7 +2,6 @@
 import Foundation
 
 struct PlaybackTimeFormatStyle: FormatStyle {
-
     func format(_ value: TimeInterval) -> String {
         let pattern: Duration.TimeFormatStyle.Pattern
         if value >= 3600 {

@@ -2,6 +2,7 @@
 import Testing
 
 import Domain
+
 @testable import Data
 
 @Suite("Party 저장소")
@@ -35,7 +36,7 @@ extension PartyRepositoryConcreteTests {
 
         // when
         let party = try #require(
-            try await repository.read().first { $0.id == createdParty.id }
+            try await repository.read().first(where: { $0.id == createdParty.id })
         )
 
         // then
@@ -49,7 +50,7 @@ extension PartyRepositoryConcreteTests {
         let createdParty = Party(name: "Marco")
         try await repository.create(createdParty)
         var party = try #require(
-            try await repository.read().first { $0.id == createdParty.id }
+            try await repository.read().first(where: { $0.id == createdParty.id })
         )
         party.name = "Updated Marco"
 
@@ -58,7 +59,7 @@ extension PartyRepositoryConcreteTests {
 
         // then
         let updatedParty = try #require(
-            try await repository.read().first { $0.id == createdParty.id }
+            try await repository.read().first(where: { $0.id == createdParty.id })
         )
         #expect(updatedParty.name == "Updated Marco")
     }
@@ -76,8 +77,8 @@ extension PartyRepositoryConcreteTests {
 
         // then
         let parties = try await repository.read()
-        #expect(!parties.contains { $0.id == deletedParty.id })
-        #expect(parties.contains { $0.id == remainingParty.id })
+        #expect(!parties.contains(where: { $0.id == deletedParty.id }))
+        #expect(parties.contains(where: { $0.id == remainingParty.id }))
     }
 
 }

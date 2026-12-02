@@ -2,6 +2,7 @@
 import Testing
 
 import Domain
+
 @testable import Data
 
 @Suite("Note 저장소")

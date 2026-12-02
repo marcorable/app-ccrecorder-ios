@@ -141,7 +141,7 @@ extension RecordScreen.Root.Feature {
                 return .none
 
             case .recordingFailed(.finishFailed),
-                    .recordingFailed(.saveFailed):
+                 .recordingFailed(.saveFailed):
                 state.alert = .saveFailed
                 return .none
         }

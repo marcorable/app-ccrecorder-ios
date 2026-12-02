@@ -1,7 +1,7 @@
+
 import XCTest
 
 final class CCRecorderUITests: XCTestCase {
-
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
