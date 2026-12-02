@@ -1,0 +1,5 @@
+# git blame에서 건너뛸 커밋. GitHub blame 화면은 이 파일을 자동으로 읽는다.
+# 로컬: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: 하우스 스타일 일괄 적용
+f48cf0a5ffab32ad7a443314d50cd0ed63cb5ac5
