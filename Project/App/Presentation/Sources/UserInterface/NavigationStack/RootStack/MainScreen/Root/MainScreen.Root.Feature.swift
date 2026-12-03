@@ -219,7 +219,7 @@ extension MainScreen.Root.Feature {
                 return .none
 
             case .recordAuthorization(.notDetermined),
-                    .recordAuthorization(.denied):
+                 .recordAuthorization(.denied):
                 state.recordingEntryPhase = .idle
                 state.alert = .permissionDenied
                 return .none

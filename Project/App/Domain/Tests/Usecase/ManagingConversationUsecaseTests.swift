@@ -159,7 +159,7 @@ extension ManagingConversationUsecaseTests {
         } catch DomainError.managingConversationUsecase(.system) {
             // then
             let note = await noteRepository.createdNote()
-            #expect(await noteRepository.deletedIDs() == [note?.id].compactMap { $0 })
+            #expect(await noteRepository.deletedIDs() == [note?.id].compactMap({ $0 }))
         } catch {
             Issue.record("예상하지 못한 오류입니다: \(error)")
         }
@@ -240,7 +240,7 @@ extension ManagingConversationUsecaseTests {
             ids: [deletedID],
             from: stored.id
         )
-        _ = try await (update, addition, deletion)
+        _ = try await(update, addition, deletion)
 
         // then
         let createdID = try #require(await noteRepository.createdNote()?.id)

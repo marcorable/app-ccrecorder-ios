@@ -658,7 +658,7 @@ private extension LegacyStoreMigrator {
             targetFileName = existingRecord.recordFileName
         } else if
             claimedFileNames[conversation.recordFileName] != nil
-                || originalTargetFileNeedsUniqueName
+            || originalTargetFileNeedsUniqueName
         {
             targetFileName = uniqueFileName(
                 for: conversation.recordFileName,

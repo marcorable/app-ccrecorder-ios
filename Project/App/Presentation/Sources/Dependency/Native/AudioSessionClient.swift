@@ -79,8 +79,8 @@ extension AudioSessionClient {
         },
         requestAuthorization: {
             await AVAudioApplication.requestRecordPermission()
-            ? .authorized
-            : .denied
+                ? .authorized
+                : .denied
         },
         activate: {
             let session = AVAudioSession.sharedInstance()

@@ -113,7 +113,7 @@ extension ManagingConversationUsecaseConcrete: ManagingConversationUsecase {
             }
             let notes = try await dependency.noteRepository.read()
             let notesByID = Dictionary(
-                uniqueKeysWithValues: notes.map { ($0.id, $0) }
+                uniqueKeysWithValues: notes.map({ ($0.id, $0) })
             )
             let notesForConversation = conversation.noteIds.compactMap({ notesByID[$0] })
             Diagnostics.log(Event.notesCompleted)

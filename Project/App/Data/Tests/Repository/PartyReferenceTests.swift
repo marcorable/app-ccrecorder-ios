@@ -3,6 +3,7 @@ import Testing
 import Foundation
 
 import Domain
+
 @testable import Data
 
 @Suite("Party 참조")
@@ -44,9 +45,9 @@ extension PartyReferenceTests {
 
         // when
         let restoredConversation = try #require(
-            try await conversationRepository.read().first {
+            try await conversationRepository.read().first(where: {
                 $0.id == conversation.id
-            }
+            })
         )
 
         // then
@@ -76,9 +77,9 @@ extension PartyReferenceTests {
 
         // then
         let restoredConversation = try #require(
-            try await conversationRepository.read().first {
+            try await conversationRepository.read().first(where: {
                 $0.id == conversation.id
-            }
+            })
         )
         let restoredParty = try #require(restoredConversation.parties.first)
         #expect(restoredParty.id == party.id)

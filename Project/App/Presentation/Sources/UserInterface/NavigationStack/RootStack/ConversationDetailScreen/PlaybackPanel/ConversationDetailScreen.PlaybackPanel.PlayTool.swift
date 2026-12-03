@@ -4,7 +4,6 @@ import SwiftUI
 extension ConversationDetailScreen.PlaybackPanel {
 
     struct PlayTool: View {
-
         enum Direction {
             case back
             case forward

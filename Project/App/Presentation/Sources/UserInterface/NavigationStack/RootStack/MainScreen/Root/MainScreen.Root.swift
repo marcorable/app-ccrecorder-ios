@@ -4,7 +4,6 @@ import SwiftUI
 import ComposableArchitecture
 
 enum MainScreen {
-
     enum Tab: Equatable {
         case conversationList
         case noteList

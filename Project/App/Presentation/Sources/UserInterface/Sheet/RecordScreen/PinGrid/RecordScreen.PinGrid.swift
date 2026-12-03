@@ -20,8 +20,8 @@ extension RecordScreen {
                             .foregroundStyle(
                                 Color(
                                     asset: store.isRecording
-                                    ? Asset.Logo.Prominent.red
-                                    : Asset.Logo.Muted.red
+                                        ? Asset.Logo.Prominent.red
+                                        : Asset.Logo.Muted.red
                                 )
                             )
                             .opacity(store.isRecordingIndicatorVisible ? 1 : 0)

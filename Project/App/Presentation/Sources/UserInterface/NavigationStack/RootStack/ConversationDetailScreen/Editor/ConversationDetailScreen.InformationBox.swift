@@ -74,9 +74,13 @@ extension ConversationDetailScreen.Editor {
                         if !store.parties.isEmpty {
                             ScrollView(.horizontal, showsIndicators: true) {
                                 HStack(alignment: .center) {
-                                    Text(.ConversationDetailScreen.informationBoxLabelParticipantCount(store.parties.count))
-                                        .font(.body)
-                                        .fontWeight(.bold)
+                                    Text(
+                                        .ConversationDetailScreen.informationBoxLabelParticipantCount(
+                                            store.parties.count
+                                        )
+                                    )
+                                    .font(.body)
+                                    .fontWeight(.bold)
                                     LazyHGrid(rows: [.init(.flexible())]) {
                                         ForEach(store.parties) { party in
                                             HStack(spacing: 6) {

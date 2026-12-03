@@ -4,7 +4,6 @@ import SwiftUI
 import ComposableArchitecture
 
 enum ConversationDetailScreen {
-
     struct Root: View {
         @State var store: StoreOf<Feature>
 

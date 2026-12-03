@@ -16,7 +16,7 @@ extension DiagnosticsService: Service {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]?
     ) -> Bool {
-        #if DEBUG
+#if DEBUG
         let events = NectoEventsPlugin()
         NectoSDK.register(events)
         NectoSDK.start()
@@ -32,7 +32,7 @@ extension DiagnosticsService: Service {
                 )
             )
         }
-        #endif
+#endif
         return true
     }
 
@@ -40,7 +40,7 @@ extension DiagnosticsService: Service {
 
 fileprivate extension Diagnostics.Level {
 
-    #if DEBUG
+#if DEBUG
     var nectoLevel: NectoEvent.Level {
         switch self {
             case .debug:    .debug
@@ -49,6 +49,6 @@ fileprivate extension Diagnostics.Level {
             case .error:    .error
         }
     }
-    #endif
+#endif
 
 }

@@ -1,6 +1,6 @@
 
-import Foundation
 import Testing
+import Foundation
 
 import ComposableArchitecture
 
@@ -9,7 +9,6 @@ import ComposableArchitecture
 @Suite("설정 화면 Feature")
 @MainActor
 struct SettingScreenFeatureTests {
-
     @Test("튜토리얼 다시보기를 누르면 온보딩을 띄운다")
     func presentTutorial() async {
         let store = TestStore(

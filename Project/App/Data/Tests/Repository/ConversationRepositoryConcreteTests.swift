@@ -3,6 +3,7 @@ import Testing
 import Foundation
 
 import Domain
+
 @testable import Data
 
 @Suite("Conversation 저장소")
@@ -47,7 +48,7 @@ extension ConversationRepositoryConcreteTests {
 
         // when
         let restoredConversation = try #require(
-            try await repository.read().first { $0.id == conversation.id }
+            try await repository.read().first(where: { $0.id == conversation.id })
         )
 
         // then
@@ -106,9 +107,9 @@ extension ConversationRepositoryConcreteTests {
         )
         try await repository.create(createdConversation)
         var conversation = try #require(
-            try await repository.read().first {
+            try await repository.read().first(where: {
                 $0.id == createdConversation.id
-            }
+            })
         )
         conversation.title = "Updated Title"
         conversation.topic = "Updated Topic"
@@ -120,9 +121,9 @@ extension ConversationRepositoryConcreteTests {
 
         // then
         let restoredConversation = try #require(
-            try await repository.read().first {
+            try await repository.read().first(where: {
                 $0.id == createdConversation.id
-            }
+            })
         )
         #expect(restoredConversation.title == "Updated Title")
         #expect(restoredConversation.topic == "Updated Topic")
@@ -158,8 +159,8 @@ extension ConversationRepositoryConcreteTests {
 
         // then
         let conversations = try await repository.read()
-        #expect(!conversations.contains { $0.id == deletedConversation.id })
-        #expect(conversations.contains { $0.id == remainingConversation.id })
+        #expect(!conversations.contains(where: { $0.id == deletedConversation.id }))
+        #expect(conversations.contains(where: { $0.id == remainingConversation.id }))
     }
 
 }

@@ -4,7 +4,6 @@ import SwiftUI
 import ComposableArchitecture
 
 enum NoteDetailScreen {
-
     struct Root: View {
         @State var store: StoreOf<Feature>
 
@@ -75,8 +74,10 @@ extension NoteDetailScreen.Root {
                             ? "textformat.abc"
                             : "text.bubble.fill"
                     )
-                        .foregroundStyle(Color(asset: Asset.Logo.Prominent.red))
-                    Text(isVocabulary ? String(localized: .NoteDetailScreen.labelVocabulary) : String(localized: .NoteDetailScreen.labelSentence))
+                    .foregroundStyle(Color(asset: Asset.Logo.Prominent.red))
+                    Text(isVocabulary
+                        ? String(localized: .NoteDetailScreen.labelVocabulary)
+                        : String(localized: .NoteDetailScreen.labelSentence))
                         .font(.headline)
                 }
             }
