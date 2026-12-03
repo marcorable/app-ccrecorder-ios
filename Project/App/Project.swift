@@ -156,6 +156,11 @@ let app = Target.target(
     ]),
     scripts: [
         .pre(
+            path: .relativeToRoot("Scripts/swiftlint.sh"),
+            name: "SwiftLint",
+            basedOnDependencyAnalysis: false
+        ),
+        .pre(
             path: .relativeToRoot("Scripts/generate_licenses.sh"),
             name: "Generate Open Source Licenses",
             basedOnDependencyAnalysis: false

@@ -29,3 +29,14 @@ xcodebuild test \
 - UI 테스트는 `-testPlan Local-UI`로 실행한다. 실행 시간이 길어 화면 흐름을 바꿨을 때만 돌린다.
 - 시뮬레이터 이름과 OS가 없으면 `xcrun simctl list devices available`로 확인해 바꾼다.
 - 실제 마이크가 필요한 `AudioRecorderTests`는 권한이 없으면 건너뛴다. 건너뛴 테스트는 통과로 적지 않는다.
+
+## 코드 스타일
+
+- 기준은 SwiftFormat(`.swiftformat`)과 SwiftLint(`.swiftlint.yml`)가 강제한다. `.swift`를 고치면 훅이 바로 포맷하고 위반을 알려 준다. 빌드에서도 위반은 에러다.
+- `.swiftlint.base.yml`, `.swiftformat`, `.editorconfig`, `.claude/settings.json`은 marcorable-squad `fields/ios/lint/`의 사본이다. 기준을 바꾸려면 squad에서 고치고 `sync.sh`로 복사한다.
+- 도구는 `mise install`로 설치한다. 직접 돌릴 때:
+
+```sh
+mise exec -- swiftformat Project/App
+mise exec -- swiftlint lint --strict
+```

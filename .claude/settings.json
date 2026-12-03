@@ -1,0 +1,46 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/.swiftlint.base.yml)",
+      "Edit(/.swiftformat)",
+      "Edit(/.editorconfig)",
+      "Edit(/.swiftlint.yml)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/**/Derived/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "g=\"$HOME/Documents/marcorable/marcorable-squad/roles/developer/hooks/guard.py\"; [ -f \"$g\" ] || exit 0; python3 \"$g\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$HOME/Documents/marcorable/marcorable-squad/fields/ios/hooks/format-swift.sh\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$HOME/Documents/marcorable/marcorable-squad/fields/ios/hooks/lint-changed.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}

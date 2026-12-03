@@ -1,0 +1,14 @@
+# Marcorable iOS 공통 EditorConfig. 원본은 marcorable-squad/fields/ios/lint/editorconfig 이다.
+# Xcode 는 이 파일을 읽어 사용자 설정(탭 등)보다 먼저 적용한다.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.swift]
+indent_style = space
+indent_size = 4
+tab_width = 4

@@ -1,0 +1,24 @@
+# Marcorable iOS 공통 SwiftFormat 설정. 원본은 marcorable-squad/fields/ios/lint/swiftformat 이다.
+# 제품 저장소의 .swiftformat 은 sync.sh 가 복사한 사본이므로 직접 고치지 않는다.
+#
+# 하우스 스타일과 맞는 규칙만 켠다(--rules). 기본 규칙 전체를 켜면 import 그룹,
+# 파일 첫 줄 빈 줄, extension 빈 줄, 변환 연산자의 소괄호 클로저 같은 하우스 스타일을 되돌린다.
+# 그런 규칙은 SwiftLint(swiftlint.yml)가 검출만 한다.
+#
+# 줄바꿈 기준: 120자 안에 들어가면 한 줄로 둔다. 넘으면 인자는 첫 인자부터 한 줄에 하나씩,
+# 닫는 괄호는 따로 한 줄에, 삼항은 ? 와 : 앞에서 줄을 바꾼다. 이미 줄을 바꾼 호출은 그대로 둔다.
+
+--swift-version 5.0
+--exclude **/Derived
+--indent 4
+--indent-case true
+--ifdef outdent
+--pattern-let inline
+--wrap-arguments before-first
+--wrap-parameters before-first
+--wrap-collections before-first
+--closing-paren balanced
+--wrap-ternary before-operators
+--max-width 120
+--header strip
+--rules indent,wrapArguments,hoistPatternLet,fileHeader,trailingSpace,consecutiveBlankLines,linebreakAtEndOfFile,elseOnSameLine,semicolons,duplicateImports,spaceAroundBraces,spaceAroundParens,spaceInsideBraces,spaceInsideParens,spaceInsideBrackets,leadingDelimiters

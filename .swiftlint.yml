@@ -1,0 +1,6 @@
+parent_config: .swiftlint.base.yml
+
+included:
+  - Project/App
+excluded:
+  - Project/App/Derived

@@ -1,0 +1,81 @@
+# Marcorable iOS 공통 SwiftLint 설정. 원본은 marcorable-squad/fields/ios/lint/swiftlint.yml 이다.
+# 제품 저장소의 .swiftlint.base.yml 은 sync.sh 가 복사한 사본이므로 직접 고치지 않는다.
+# 제품만의 예외는 제품 저장소의 .swiftlint.yml 에 적는다 (parent_config: .swiftlint.base.yml).
+#
+# 기계로 판단할 수 있는 하우스 스타일만 둔다. 예외가 있는 선호는 fields/ios/rules 의 글로 둔다.
+# 고치는 것은 SwiftFormat(swiftformat), 검출은 여기서 한다. 모든 위반은 error 다.
+
+only_rules:
+  - switch_case_alignment
+  - vertical_whitespace_between_cases
+  - trailing_whitespace
+  - custom_rules
+
+switch_case_alignment:
+  indented_cases: true
+
+trailing_whitespace:
+  ignores_empty_lines: true
+
+custom_rules:
+  first_line_blank:
+    name: "첫 줄 빈 줄"
+    regex: '\A[^\n]'
+    message: "파일 첫 줄은 빈 줄로 둔다"
+    severity: error
+  no_file_header:
+    name: "파일 헤더 금지"
+    regex: '\A\s*//\s*\n//\s+\S+\.swift'
+    message: "파일명·작성자·날짜 헤더 주석을 넣지 않는다"
+    severity: error
+  final_class:
+    name: "final class"
+    regex: '^[ \t]*(?:@\w+[ \t]+)*(?:(?:public|internal|package|fileprivate|private)[ \t]+)?class[ \t]+[A-Z]'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "class는 final class로 쓴다. 상속용 class가 필요하면 Marco에게 확인한다"
+    severity: error
+  no_is_nil:
+    name: ".isNil 금지"
+    regex: '\.isNil\b'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Optional 확인은 != nil / == nil로 쓴다"
+    severity: error
+  one_line_guard:
+    name: "한 줄 guard 금지"
+    regex: '\bguard\b[^\n]*\belse[ \t]*\{[^\n]*\}'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "guard는 여러 줄로 쓴다"
+    severity: error
+  multiple_trailing_closures:
+    name: "다중 후행 클로저 금지"
+    regex: '\}[ \t]*,?[ \t]*[a-z]\w*:[ \t]*\{'
+    match_kinds: [identifier, keyword, typeidentifier]
+    message: "클로저가 둘 이상이면 레이블을 살려 모두 소괄호 안에, 한 줄에 하나씩 쓴다"
+    severity: error
+  transform_closure_in_parens:
+    name: "변환 연산자 클로저는 소괄호 안"
+    regex: '\.(?:(?:map|compactMap|flatMap|filter|sorted|first|last|contains|allSatisfy|min|max|drop|prefix)|reduce(?:\([^()\n]*\)))[ \t]*\{'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "map, filter, first(where:) 등 변환 연산자는 클로저를 소괄호 안에 넣는다"
+    severity: error
+  type_body_no_leading_blank:
+    name: "타입 본문은 빈 줄 없이 시작"
+    regex: '^[ \t]*(?:@\w+[ \t]+)*(?:(?:public|internal|package|fileprivate|private|final)[ \t]+)*(?:struct|class|enum|protocol|actor)[ \t]+[A-Z][^\n{]*\{[ \t]*\n[ \t]*\n'
+    message: "struct/class/enum/protocol 본문은 빈 줄 없이 바로 시작한다 (extension만 빈 줄로 연다)"
+    severity: error
+  extension_leading_blank:
+    name: "extension은 빈 줄로 시작"
+    regex: '^[ \t]*(?:(?:public|internal|package|fileprivate|private)[ \t]+)?extension[ \t]+[^\n{]*\{[ \t]*\n(?![ \t]*\n)'
+    message: "extension은 여는 { 다음 줄을 비운다"
+    severity: error
+  app_storage_string_key:
+    name: "@AppStorage 문자열 키 금지"
+    regex: '@AppStorage\([ \t]*(?:"|\w+\.\w+\.rawValue)'
+    message: "@AppStorage는 키 case를 쓴다"
+    severity: error
+  task_operation_label:
+    name: "Task는 후행 클로저"
+    regex: '\bTask(?:\.detached)?\((?:priority:[^)\n]*,[ \t]*)?operation:'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Task는 후행 클로저로 쓴다"
+    severity: error
