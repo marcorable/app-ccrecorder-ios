@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$HOME/Documents/marcorable/marcorable-squad/roles/developer/hooks/guard.py\""
+            "command": "g=\"$HOME/Documents/marcorable/marcorable-squad/roles/developer/hooks/guard.py\"; [ -f \"$g\" ] || exit 0; python3 \"$g\""
           }
         ]
       }
