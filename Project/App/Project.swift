@@ -206,7 +206,7 @@ let app = Target.target(
             "OTHER_LDFLAGS": "$(inherited) -ObjC",
             "PRODUCT_NAME": "CCRecorder",
             "SWIFT_EMIT_LOC_STRINGS": "YES",
-            "SWIFT_VERSION": "5.0",
+            "SWIFT_VERSION": "6.0",
             "TARGETED_DEVICE_FAMILY": "1,2",
         ]
     )
