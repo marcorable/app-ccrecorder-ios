@@ -1,0 +1,69 @@
+# develop 대상 PR에서 빌드와 CI-Unit 테스트를 돌린다.
+# SwiftLint는 App 타깃 빌드 단계(Scripts/swiftlint.sh, --strict)에서 함께 돈다.
+# develop branch protection이 이 워크플로의 "Build and Test" 체크를 필수로 요구한다.
+# 잡 이름을 바꾸면 branch protection의 필수 체크도 같이 바꾼다.
+# 배포(CD)는 Xcode Cloud가 맡는다.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [develop]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      DERIVED_DATA: ${{ github.workspace }}/DerivedData
+    steps:
+      - uses: actions/checkout@v7
+
+      # 프로젝트가 Xcode 27.2의 .xcproj 형식에 맞춰져 있다.
+      - name: Select Xcode
+        run: sudo xcode-select --switch /Applications/Xcode_27.2.app
+
+      # .mise.toml에 고정한 tuist, swiftlint, swiftformat을 설치한다.
+      - uses: jdx/mise-action@v5
+
+      - name: Cache Swift packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.DERIVED_DATA }}/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('.package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-
+
+      - name: Generate project
+        run: tuist generate --no-open
+
+      - name: Build and test
+        env:
+          # LicensePlist가 라이선스를 받을 때 GitHub API 호출 한도에 걸리지 않게 한다.
+          LICENSE_PLIST_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          xcodebuild test \
+            -workspace CCRecorder.xcworkspace \
+            -scheme App \
+            -testPlan CI-Unit \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
+            -derivedDataPath "$DERIVED_DATA" \
+            -resultBundlePath TestResults.xcresult \
+            -skipMacroValidation \
+            -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: TestResults
+          path: TestResults.xcresult
+          retention-days: 7
