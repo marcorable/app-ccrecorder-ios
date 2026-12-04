@@ -32,7 +32,7 @@ private extension Settings {
             "DEVELOPMENT_TEAM": "9486RJPBM5",
             "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
             "SWIFT_EMIT_LOC_STRINGS": "YES",
-            "SWIFT_VERSION": "5.0",
+            "SWIFT_VERSION": "6.0",
         ]
     }
 
