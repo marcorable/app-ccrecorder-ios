@@ -33,6 +33,7 @@ xcodebuild test \
 
 ## 코드 스타일
 
+- 기준 Feature: `Project/App/Presentation/Sources/UserInterface/Sheet/RecordScreen/` (테스트: `Project/App/Presentation/Tests/Unit/RecordScreen.*Tests.swift`)
 - 기준은 SwiftFormat(`.swiftformat`)과 SwiftLint(`.swiftlint.yml`)가 강제한다. `.swift`를 고치면 훅이 바로 포맷하고 위반을 알려 준다. 빌드에서도 위반은 에러다.
 - `.swiftlint.base.yml`, `.swiftformat`, `.editorconfig`, `.claude/settings.json`은 marcorable-squad `fields/ios/lint/`의 사본이다. 기준을 바꾸려면 squad에서 고치고 `sync.sh`로 복사한다.
 - 도구는 `mise install`로 설치한다. 직접 돌릴 때:
