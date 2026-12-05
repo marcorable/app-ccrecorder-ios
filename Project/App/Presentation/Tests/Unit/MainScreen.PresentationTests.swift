@@ -214,7 +214,6 @@ extension MainScreenPresentationTests {
                 $0.managingNoteUsecase.loadNotes = { .success([note]) }
             }
         )
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         // when, then
         await store.send(.noteDetail(.dismiss)) {
@@ -224,8 +223,10 @@ extension MainScreenPresentationTests {
             $0.noteList.isLoading = true
         }
         await store.receive(\.noteList.response.notesLoading)
-        await store.receive(\.noteList.response.notesLoaded) {
-            $0.noteList.isLoading = false
+        await store.withExhaustivity(.off) {
+            await store.receive(\.noteList.response.notesLoaded) {
+                $0.noteList.isLoading = false
+            }
         }
         #expect(store.state.noteList.rows?.map(\.id) == [note.id])
     }
@@ -258,14 +259,15 @@ extension MainScreenPresentationTests {
                 }
             }
         )
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.view(.task)) {
             $0.isLoading = true
         }
         await store.receive(\.response.notesLoading)
-        await store.receive(\.response.notesLoaded) {
-            $0.isLoading = false
+        await store.withExhaustivity(.off) {
+            await store.receive(\.response.notesLoaded) {
+                $0.isLoading = false
+            }
         }
         #expect(store.state.rows?.map(\.id) == [existingNote.id])
 
@@ -274,8 +276,10 @@ extension MainScreenPresentationTests {
             $0.isLoading = true
         }
         await store.receive(\.response.notesLoading)
-        await store.receive(\.response.notesLoaded) {
-            $0.isLoading = false
+        await store.withExhaustivity(.off) {
+            await store.receive(\.response.notesLoaded) {
+                $0.isLoading = false
+            }
         }
 
         // then
@@ -301,13 +305,14 @@ extension MainScreenPresentationTests {
                 $0.managingNoteUsecase.loadNotes = { .success([note]) }
             }
         )
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         // when
         await store.send(.view(.task))
         await store.receive(\.response.notesLoading)
-        await store.receive(\.response.notesLoaded) {
-            $0.isLoading = false
+        await store.withExhaustivity(.off) {
+            await store.receive(\.response.notesLoaded) {
+                $0.isLoading = false
+            }
         }
 
         // then
@@ -333,13 +338,14 @@ extension MainScreenPresentationTests {
                 $0.managingConversationUsecase.conversations = { .success([conversation]) }
             }
         )
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         // when
         await store.send(.view(.task))
         await store.receive(\.response.conversationsLoading)
-        await store.receive(\.response.conversationsLoaded) {
-            $0.isLoading = false
+        await store.withExhaustivity(.off) {
+            await store.receive(\.response.conversationsLoaded) {
+                $0.isLoading = false
+            }
         }
 
         // then
@@ -373,7 +379,6 @@ extension MainScreenPresentationTests {
                 }
             }
         )
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.view(.task)) {
             $0.isLoading = true
@@ -389,8 +394,10 @@ extension MainScreenPresentationTests {
             call: 1,
             with: .success([latestConversation])
         )
-        await store.receive(\.response.conversationsLoaded) {
-            $0.isLoading = false
+        await store.withExhaustivity(.off) {
+            await store.receive(\.response.conversationsLoaded) {
+                $0.isLoading = false
+            }
         }
         await requests.resolve(
             call: 0,
@@ -420,7 +427,6 @@ extension MainScreenPresentationTests {
                 }
             }
         )
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         // when, then
         await store.send(.record(.dismiss)) {
@@ -430,8 +436,10 @@ extension MainScreenPresentationTests {
             $0.noteList.isLoading = true
         }
         await store.receive(\.noteList.response.notesLoading)
-        await store.receive(\.noteList.response.notesLoaded) {
-            $0.noteList.isLoading = false
+        await store.withExhaustivity(.off) {
+            await store.receive(\.noteList.response.notesLoaded) {
+                $0.noteList.isLoading = false
+            }
         }
         #expect(store.state.noteList.rows == [])
         #expect(await spy.callCount == 1)
@@ -455,7 +463,6 @@ extension MainScreenPresentationTests {
                 }
             }
         )
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         // when, then
         await store.send(.record(.dismiss)) {
@@ -465,8 +472,10 @@ extension MainScreenPresentationTests {
             $0.conversationList.isLoading = true
         }
         await store.receive(\.conversationList.response.conversationsLoading)
-        await store.receive(\.conversationList.response.conversationsLoaded) {
-            $0.conversationList.isLoading = false
+        await store.withExhaustivity(.off) {
+            await store.receive(\.conversationList.response.conversationsLoaded) {
+                $0.conversationList.isLoading = false
+            }
         }
         #expect(store.state.conversationList.rows == [])
         #expect(await spy.callCount == 0)
