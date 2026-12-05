@@ -47,6 +47,7 @@ extension MainScreenPresentationTests {
             reducer: { MainScreen.Root.Feature() },
             withDependencies: {
                 $0.audioSession.authorizationStatus = { .authorized }
+                $0.date.now = Date(timeIntervalSince1970: 0)
             }
         )
 
@@ -67,6 +68,7 @@ extension MainScreenPresentationTests {
             withDependencies: {
                 $0.audioSession.authorizationStatus = { .notDetermined }
                 $0.audioSession.requestAuthorization = { .authorized }
+                $0.date.now = Date(timeIntervalSince1970: 0)
             }
         )
 
@@ -151,7 +153,7 @@ extension MainScreenPresentationTests {
         let spy = CallSpy()
         var state: MainScreen.Root.Feature.State = .init()
         state.onboard = nil
-        state.record = .init()
+        state.record = .init(conversationInfo: .init(title: "영어 회화"))
         let store: TestStoreOf<MainScreen.Root.Feature> = .init(
             initialState: state,
             reducer: { MainScreen.Root.Feature() },
@@ -406,7 +408,7 @@ extension MainScreenPresentationTests {
         let spy = CallSpy()
         var state: MainScreen.Root.Feature.State = .init()
         state.onboard = nil
-        state.record = .init()
+        state.record = .init(conversationInfo: .init(title: "영어 회화"))
         state.selectedTab = .noteList
         let store: TestStoreOf<MainScreen.Root.Feature> = .init(
             initialState: state,
@@ -441,7 +443,7 @@ extension MainScreenPresentationTests {
         let spy = CallSpy()
         var state: MainScreen.Root.Feature.State = .init()
         state.onboard = nil
-        state.record = .init()
+        state.record = .init(conversationInfo: .init(title: "영어 회화"))
         state.record?.recordingPanel.phase = .finished
         let store: TestStoreOf<MainScreen.Root.Feature> = .init(
             initialState: state,
