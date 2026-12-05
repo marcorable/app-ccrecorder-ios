@@ -56,6 +56,35 @@ extension ConversationDetailScreenPresentationTests {
         ))
     }
 
+    @Test("Conversation을 불러오는 중 화면을 떠나면 불러오기를 멈춘다")
+    func disappearingWhileLoadingCancelsConversationLoad() async {
+        // given
+        let clock = TestClock<Duration>()
+        let conversation = conversation
+        let store: TestStoreOf<ConversationDetailScreen.Root.Feature> = .init(
+            initialState: .init(conversationID: conversation.id),
+            reducer: { ConversationDetailScreen.Root.Feature() },
+            withDependencies: {
+                $0.continuousClock = clock
+                $0.managingConversationUsecase.conversation = { _ in
+                    try? await clock.sleep(for: .seconds(10))
+                    return .success(conversation)
+                }
+                $0.playingRecordUsecase.finish = {}
+            }
+        )
+        await store.send(.view(.appeared))
+        await store.receive(\.response.conversationLoading)
+
+        // when, then
+        await store.send(.view(.disappeared))
+        await store.receive(\.editor.parent.conversationDetailDisappeared)
+        await store.receive(\.playbackPanel.parent.conversationDetailDisappeared) {
+            $0.playbackPanel.isTerminated = true
+        }
+        await store.finish()
+    }
+
     @Test("Editor가 노트 선택을 알리면 노트 상세 화면 상태를 생성한다")
     func noteSelectionCreatesNoteDetailState() async {
         // given
