@@ -1,5 +1,6 @@
 
 import Testing
+import Foundation
 
 import ComposableArchitecture
 
@@ -10,6 +11,28 @@ import ComposableArchitecture
 struct RecordScreenConversationInfoBoxTests {}
 
 extension RecordScreenConversationInfoBoxTests {
+
+    @Test("녹음 화면을 열면 현재 날짜를 기본 제목으로 채운다")
+    func defaultTitleUsesCurrentDate() {
+        // given
+        let now = Date(timeIntervalSince1970: 0)
+
+        // when
+        let state = withDependencies(
+            {
+                $0.date.now = now
+            },
+            operation: {
+                RecordScreen.ConversationInfoBox.Feature.State()
+            }
+        )
+
+        // then
+        #expect(state.title == now.formatted(
+            date: .abbreviated,
+            time: .omitted
+        ))
+    }
 
     @Test("제목 지우기 버튼을 누르면 제목을 비운다")
     func clearTitle() async {
@@ -31,7 +54,7 @@ extension RecordScreenConversationInfoBoxTests {
         )
 
         // when, then
-        await store.send(.view(.addParty)) {
+        await store.send(.view(.partyNameReturnKeyTapped)) {
             $0.partyName = ""
             $0.parties = ["Jane", "Tom"]
         }
@@ -43,7 +66,7 @@ extension RecordScreenConversationInfoBoxTests {
         let store = makeStore(parties: ["Tom"])
 
         // when
-        await store.send(.view(.addParty))
+        await store.send(.view(.partyNameReturnKeyTapped))
 
         // then
         #expect(store.state.parties == ["Tom"])

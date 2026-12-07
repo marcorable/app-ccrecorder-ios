@@ -31,25 +31,58 @@ extension ConversationDetailScreenPresentationTests {
     func appearedLoadsConversationByID() async {
         // given
         let store = makeStore(notes: [note])
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         // when, then
         await store.send(.view(.appeared))
         await store.receive(\.response.conversationLoading)
-        await store.receive(\.response.conversationLoaded)
+        await store.withExhaustivity(.off) {
+            await store.receive(\.response.conversationLoaded)
+        }
         await store.receive(\.editor.parent.conversationLoaded) {
             $0.editor.createdDate = self.conversation.createdDate
             $0.editor.title = self.conversation.title
             $0.editor.topic = self.conversation.topic
+            $0.editor.isLoading = true
         }
-        await store.receive(\.editor.response.notesLoaded) {
-            $0.editor.rows = [self.row]
+        await store.receive(\.playbackPanel.parent.conversationLoaded)
+        await store.receive(\.editor.response.notesLoading)
+        await store.withExhaustivity(.off) {
+            await store.finish()
+            await store.skipReceivedActions()
         }
-        await store.receive(\.playbackPanel.delegate.failed) {
-            $0.alert = .playbackFailed(
-                message: "녹음 파일을 준비하지 못했습니다"
-            )
+        #expect(store.state.editor.rows == [row])
+        #expect(store.state.alert == .playbackFailed(
+            message: "녹음 파일을 준비하지 못했습니다"
+        ))
+    }
+
+    @Test("Conversation을 불러오는 중 화면을 떠나면 불러오기를 멈춘다")
+    func disappearingWhileLoadingCancelsConversationLoad() async {
+        // given
+        let clock = TestClock<Duration>()
+        let conversation = conversation
+        let store: TestStoreOf<ConversationDetailScreen.Root.Feature> = .init(
+            initialState: .init(conversationID: conversation.id),
+            reducer: { ConversationDetailScreen.Root.Feature() },
+            withDependencies: {
+                $0.continuousClock = clock
+                $0.managingConversationUsecase.conversation = { _ in
+                    try? await clock.sleep(for: .seconds(10))
+                    return .success(conversation)
+                }
+                $0.playingRecordUsecase.finish = {}
+            }
+        )
+        await store.send(.view(.appeared))
+        await store.receive(\.response.conversationLoading)
+
+        // when, then
+        await store.send(.view(.disappeared))
+        await store.receive(\.editor.parent.conversationDetailDisappeared)
+        await store.receive(\.playbackPanel.parent.conversationDetailDisappeared) {
+            $0.playbackPanel.isTerminated = true
         }
+        await store.finish()
     }
 
     @Test("Editor가 노트 선택을 알리면 노트 상세 화면 상태를 생성한다")
@@ -141,12 +174,18 @@ extension ConversationDetailScreenPresentationTests {
             $0.editor.title = "수정된 제목"
         }
         await store.receive(\.editor.delegate.titleChanged)
-        await store.receive(\.response.conversationUpdating) {
-            $0.conversationUpdateRevision = 1
+        await store.withExhaustivity(.off) {
+            await store.receive(\.response.conversationUpdating) {
+                $0.conversationUpdateRevision = 1
+            }
         }
         await store.send(.view(.disappeared))
         await store.receive(\.response.conversationPersisting) {
             $0.isPersistingConversation = true
+        }
+        await store.receive(\.editor.parent.conversationDetailDisappeared)
+        await store.receive(\.playbackPanel.parent.conversationDetailDisappeared) {
+            $0.playbackPanel.isTerminated = true
         }
         await store.receive(\.response.conversationPersisted) {
             $0.persistedConversationRevision = 1
@@ -171,8 +210,10 @@ extension ConversationDetailScreenPresentationTests {
             $0.editor.title = "첫 번째 제목"
         }
         await store.receive(\.editor.delegate.titleChanged)
-        await store.receive(\.response.conversationUpdating) {
-            $0.conversationUpdateRevision = 1
+        await store.withExhaustivity(.off) {
+            await store.receive(\.response.conversationUpdating) {
+                $0.conversationUpdateRevision = 1
+            }
         }
         await clock.advance(by: .seconds(1))
         await store.receive(\.response.conversationPersisting) {
@@ -184,8 +225,10 @@ extension ConversationDetailScreenPresentationTests {
             $0.editor.title = "두 번째 제목"
         }
         await store.receive(\.editor.delegate.titleChanged)
-        await store.receive(\.response.conversationUpdating) {
-            $0.conversationUpdateRevision = 2
+        await store.withExhaustivity(.off) {
+            await store.receive(\.response.conversationUpdating) {
+                $0.conversationUpdateRevision = 2
+            }
         }
         await clock.advance(by: .seconds(1))
         await store.receive(\.response.conversationPersisting)
@@ -223,13 +266,17 @@ extension ConversationDetailScreenPresentationTests {
         await loadConversation(into: store)
 
         // when, then
-        await store.send(.editor(.delegate(.noteIDsUpdated([note.id]))))
+        await store.withExhaustivity(.off) {
+            await store.send(.editor(.delegate(.noteIDsUpdated([note.id]))))
+        }
         await store.send(.editor(.view(.titleChanged("수정된 제목")))) {
             $0.editor.title = "수정된 제목"
         }
         await store.receive(\.editor.delegate.titleChanged)
-        await store.receive(\.response.conversationUpdating) {
-            $0.conversationUpdateRevision = 1
+        await store.withExhaustivity(.off) {
+            await store.receive(\.response.conversationUpdating) {
+                $0.conversationUpdateRevision = 1
+            }
         }
         await clock.advance(by: .seconds(1))
         await store.receive(\.response.conversationPersisting) {
@@ -295,12 +342,10 @@ private extension ConversationDetailScreenPresentationTests {
     func loadConversation(
         into store: TestStoreOf<ConversationDetailScreen.Root.Feature>
     ) async {
-        store.exhaustivity = .off(showSkippedAssertions: false)
-        await store.send(.response(.conversationLoaded(.success(conversation))))
-        await store.receive(\.editor.parent.conversationLoaded) {
-            $0.editor.createdDate = self.conversation.createdDate
-            $0.editor.title = self.conversation.title
-            $0.editor.topic = self.conversation.topic
+        await store.withExhaustivity(.off) {
+            await store.send(.response(.conversationLoaded(.success(conversation))))
+            await store.finish()
+            await store.skipReceivedActions()
         }
     }
 

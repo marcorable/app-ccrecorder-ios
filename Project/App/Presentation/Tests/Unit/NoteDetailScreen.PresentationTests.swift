@@ -24,15 +24,16 @@ extension NoteDetailScreenPresentationTests {
     func appearedLoadsNoteByID() async {
         // given
         let store = makeStore(note: note)
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         // when, then
         await store.send(.view(.appeared))
         await store.receive(\.response.noteLoading)
-        await store.receive(\.response.noteLoaded) {
-            $0.isLoading = false
-            $0.original = self.note.original
-            $0.translation = self.note.translation
+        await store.withExhaustivity(.off) {
+            await store.receive(\.response.noteLoaded) {
+                $0.isLoading = false
+                $0.original = self.note.original
+                $0.translation = self.note.translation
+            }
         }
         #expect(store.state.isVocabulary == true)
     }
@@ -64,13 +65,14 @@ extension NoteDetailScreenPresentationTests {
                 return .failure(.data(TestError()))
             }
         )
-        store.exhaustivity = .off(showSkippedAssertions: false)
         await store.send(.view(.appeared))
         await store.receive(\.response.noteLoading)
-        await store.receive(\.response.noteLoaded) {
-            $0.isLoading = false
-            $0.original = self.note.original
-            $0.translation = self.note.translation
+        await store.withExhaustivity(.off) {
+            await store.receive(\.response.noteLoaded) {
+                $0.isLoading = false
+                $0.original = self.note.original
+                $0.translation = self.note.translation
+            }
         }
         await store.send(.binding(.set(\.original, "This is updated"))) {
             $0.original = "This is updated"
@@ -97,13 +99,14 @@ extension NoteDetailScreenPresentationTests {
                 dismissal.call()
             }
         )
-        store.exhaustivity = .off(showSkippedAssertions: false)
         await store.send(.view(.appeared))
         await store.receive(\.response.noteLoading)
-        await store.receive(\.response.noteLoaded) {
-            $0.isLoading = false
-            $0.original = self.note.original
-            $0.translation = self.note.translation
+        await store.withExhaustivity(.off) {
+            await store.receive(\.response.noteLoaded) {
+                $0.isLoading = false
+                $0.original = self.note.original
+                $0.translation = self.note.translation
+            }
         }
         await store.send(.binding(.set(\.translation, "반갑습니다"))) {
             $0.translation = "반갑습니다"

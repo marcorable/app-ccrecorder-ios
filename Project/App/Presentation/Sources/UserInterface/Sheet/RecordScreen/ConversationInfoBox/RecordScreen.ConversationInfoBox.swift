@@ -63,7 +63,7 @@ extension RecordScreen {
                     .multilineTextAlignment(.center)
                     .cornerRadius(10)
                     .onSubmit {
-                        store.send(.view(.addParty))
+                        store.send(.view(.partyNameReturnKeyTapped))
                     }
                     if !store.parties.isEmpty {
                         ScrollView(.horizontal, showsIndicators: true) {

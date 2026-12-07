@@ -92,7 +92,6 @@ extension ConversationDetailScreenEditorTests {
                 return conversation
             }
         )
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         // when, then
         await store.send(.view(.noteAdded)) {
@@ -102,6 +101,7 @@ extension ConversationDetailScreenEditorTests {
         await store.receive(\.response.noteAdding)
         await store.receive(\.response.noteAdded)
         await store.receive(\.delegate.noteIDsUpdated)
+        await store.receive(\.response.notesLoading)
         await store.receive(\.response.notesLoaded) {
             $0.isLoading = false
             $0.rows = [self.row]

@@ -30,10 +30,13 @@ extension RecordScreen.ConversationInfoBox.Feature {
 
     @ObservableState
     struct State: Equatable {
-        var title = Date.now.formatted(
-            date: .abbreviated,
-            time: .omitted
-        )
+        var title: String = {
+            @Dependency(\.date.now) var now
+            return now.formatted(
+                date: .abbreviated,
+                time: .omitted
+            )
+        }()
         var topic = ""
         var partyName = ""
         var parties: [String] = []
@@ -51,7 +54,7 @@ extension RecordScreen.ConversationInfoBox.Feature {
             case clearTopicButtonTapped
             case clearPartyNameButtonTapped
             case editingButtonTapped
-            case addParty
+            case partyNameReturnKeyTapped
             case removePartyButtonTapped(Int)
         }
     }
@@ -81,7 +84,7 @@ extension RecordScreen.ConversationInfoBox.Feature {
                 state.isEditing.toggle()
                 return .none
 
-            case .addParty:
+            case .partyNameReturnKeyTapped:
                 guard !state.partyName.isEmpty else {
                     return .none
                 }

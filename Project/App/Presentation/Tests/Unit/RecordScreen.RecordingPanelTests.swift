@@ -326,6 +326,126 @@ extension RecordScreenRecordingPanelTests {
         #expect(await persistence.conversation == conversation)
     }
 
+    @Test("녹음 중 취소를 확정하면 ticker와 오디오 세션 구독을 모두 멈춘다")
+    func discardWhileRecordingCancelsRunningEffects() async {
+        // given
+        let recording = await startRecording()
+
+        // when, then
+        await recording.store.send(.parent(.discardConfirmed)) {
+            $0.phase = .finished
+        }
+        await recording.store.receive(\.response.recordingDiscarding)
+        await recording.store.receive(\.delegate.recordingDiscarded)
+        await recording.store.finish()
+        #expect(await recording.cancellation.callCount == 1)
+    }
+
+    @Test("녹음 중 저장을 확정하면 ticker와 오디오 세션 구독을 모두 멈춘다")
+    func saveWhileRecordingCancelsRunningEffects() async {
+        // given
+        let recording = await startRecording()
+        let conversation: Conversation = .init(
+            createdDate: .init(timeIntervalSince1970: 0),
+            pins: [],
+            title: "English Conversation",
+            topic: "Travel",
+            parties: []
+        )
+
+        // when, then
+        await recording.store.send(.parent(.saveConfirmed(conversation))) {
+            $0.phase = .saving
+        }
+        await recording.store.receive(\.response.recordingSaving)
+        await recording.store.receive(\.response.recordingSaved) {
+            $0.phase = .finished
+        }
+        await recording.store.receive(\.delegate.recordingSaved)
+        await recording.store.finish()
+        #expect(await recording.persistence.conversation == conversation)
+    }
+
+    @Test("녹음 중 인터럽션이 시작되면 ticker를 멈추고 일시 정지한다")
+    func interruptionWhileRecordingCancelsTicker() async {
+        // given
+        let recording = await startRecording()
+
+        // when
+        recording.events.yield(.interruptionBegan)
+        await recording.store.receive(\.response.audioSessionEvent) {
+            $0.phase = .paused
+        }
+        await recording.recorder.waitUntilPaused()
+        await recording.clock.advance(by: .seconds(1))
+
+        // then
+        await recording.store.send(.parent(.discardConfirmed)) {
+            $0.phase = .finished
+        }
+        await recording.store.receive(\.response.recordingDiscarding)
+        await recording.store.receive(\.delegate.recordingDiscarded)
+        await recording.store.finish()
+        #expect(await recording.recorder.pauseCallCount == 1)
+    }
+
+}
+
+private extension RecordScreenRecordingPanelTests {
+
+    struct Recording {
+        let store: TestStoreOf<RecordScreen.RecordingPanel.Feature>
+        let clock: TestClock<Duration>
+        let events: AsyncStream<AudioSessionClient.Event>.Continuation
+        let recorder: RecordingPanelControlSpy
+        let cancellation: RecordingPanelCallSpy
+        let persistence: RecordingPanelConversationSpy
+    }
+
+    func startRecording() async -> Recording {
+        let clock = TestClock<Duration>()
+        let (stream, events) = AsyncStream.makeStream(of: AudioSessionClient.Event.self)
+        let recorder = RecordingPanelControlSpy()
+        let cancellation = RecordingPanelCallSpy()
+        let persistence = RecordingPanelConversationSpy()
+        let store: TestStoreOf<RecordScreen.RecordingPanel.Feature> = .init(
+            initialState: .init(),
+            reducer: { RecordScreen.RecordingPanel.Feature() },
+            withDependencies: {
+                $0.continuousClock = clock
+                $0.audioSession.authorizationStatus = { .authorized }
+                $0.audioSession.activate = {}
+                $0.audioSession.events = { stream }
+                $0.recordingUsecase.prepare = {}
+                $0.recordingUsecase.isRecording = { await recorder.isRecording }
+                $0.recordingUsecase.currentTime = { await recorder.currentTime }
+                $0.recordingUsecase.start = { await recorder.start() }
+                $0.recordingUsecase.pause = { await recorder.pause() }
+                $0.recordingUsecase.cancel = { await cancellation.call() }
+                $0.recordingUsecase.finish = { await persistence.save($0) }
+            }
+        )
+        await store.send(.parent(.screenAppeared))
+        await store.receive(\.response.recordingPreparing)
+        await store.receive(\.response.recordingPrepared) {
+            $0.phase = .idle
+        }
+        await store.receive(\.response.audioSessionUpdates)
+        await store.send(.view(.toggleRecordingButtonTapped))
+        await store.receive(\.response.recorderUpdated) {
+            $0.phase = .recording
+            $0.currentTime = 1
+        }
+        return .init(
+            store: store,
+            clock: clock,
+            events: events,
+            recorder: recorder,
+            cancellation: cancellation,
+            persistence: persistence
+        )
+    }
+
 }
 
 private actor RecordingPanelCallSpy {

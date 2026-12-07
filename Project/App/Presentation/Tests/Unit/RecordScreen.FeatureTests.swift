@@ -17,7 +17,7 @@ extension RecordScreenFeatureTests {
     func appearedConnectsRecordingPanelAuthorizationFailure() async {
         // given
         let store: TestStoreOf<RecordScreen.Root.Feature> = .init(
-            initialState: .init(),
+            initialState: .init(conversationInfo: .init(title: "영어 회화")),
             reducer: { RecordScreen.Root.Feature() },
             withDependencies: {
                 $0.audioSession.authorizationStatus = { .denied }
@@ -37,7 +37,7 @@ extension RecordScreenFeatureTests {
     @Test("RecordingPanel의 저장 요청을 확인 Alert로 표시한다")
     func saveRequestShowsConfirmationAlert() async {
         // given
-        var state: RecordScreen.Root.Feature.State = .init()
+        var state: RecordScreen.Root.Feature.State = .init(conversationInfo: .init(title: "영어 회화"))
         state.recordingPanel.phase = .paused
         state.recordingPanel.currentTime = 3
         let store: TestStoreOf<RecordScreen.Root.Feature> = .init(
@@ -58,6 +58,7 @@ extension RecordScreenFeatureTests {
         let cancellation = CallSpy()
         let dismissal = DismissSpy()
         var state: RecordScreen.Root.Feature.State = .init(
+            conversationInfo: .init(title: "영어 회화"),
             recordingPanel: .init(
                 phase: .recording,
                 currentTime: 3
@@ -97,6 +98,7 @@ extension RecordScreenFeatureTests {
         let persistence = ConversationSpy()
         let dismissal = DismissSpy()
         var state: RecordScreen.Root.Feature.State = .init(
+            conversationInfo: .init(title: "영어 회화"),
             recordingPanel: .init(
                 phase: .paused,
                 currentTime: 3,
@@ -147,7 +149,7 @@ extension RecordScreenFeatureTests {
     func recordingFailureShowsAlert() async {
         // given
         let store: TestStoreOf<RecordScreen.Root.Feature> = .init(
-            initialState: .init(),
+            initialState: .init(conversationInfo: .init(title: "영어 회화")),
             reducer: { RecordScreen.Root.Feature() }
         )
 
