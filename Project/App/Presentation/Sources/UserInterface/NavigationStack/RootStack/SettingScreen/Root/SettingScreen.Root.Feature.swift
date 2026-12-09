@@ -7,6 +7,8 @@ extension SettingScreen.Root {
 
     @Reducer
     struct Feature {
+        @Dependency(\.appInfo) private var appInfo
+
         var body: some ReducerOf<Self> {
             Reduce { state, action in
                 switch action {
@@ -34,13 +36,7 @@ extension SettingScreen.Root.Feature {
         @Shared(.appStorage(.isIdleTimerDisabled)) var isIdleTimerDisabled: Bool = false
         @Presents var tutorial: OnboardScreen.Root.Feature.State?
 
-        let appVersion: String
-
-        init(bundle: Bundle = .main) {
-            self.appVersion = bundle.object(
-                forInfoDictionaryKey: "CFBundleShortVersionString"
-            ) as? String ?? String(localized: .SettingScreen.labelUnknown)
-        }
+        var appVersion: String?
     }
 
     @CasePathable
@@ -50,6 +46,7 @@ extension SettingScreen.Root.Feature {
 
         @CasePathable
         enum View {
+            case appeared
             case displayModeChanged(DisplayMode)
             case skipIntervalChanged(SkipInterval)
             case idleTimerDisabledChanged(Bool)
@@ -66,6 +63,10 @@ extension SettingScreen.Root.Feature {
         action: Action.View
     ) -> Effect<Action> {
         switch action {
+            case .appeared:
+                state.appVersion = appInfo.version() ?? String(localized: .SettingScreen.labelUnknown)
+                return .none
+
             case .displayModeChanged(let displayMode):
                 state.$displayMode.withLock { $0 = displayMode }
                 return .none

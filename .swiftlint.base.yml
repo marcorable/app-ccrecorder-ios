@@ -79,3 +79,48 @@ custom_rules:
     excluded_match_kinds: [comment, doccomment, string]
     message: "Task는 후행 클로저로 쓴다"
     severity: error
+
+  # 구조 규칙. 근거는 fields/ios/rules 의 tca.md, swiftui.md, application.md, swift.md 다.
+  # 꼭 필요한 예외는 그 줄 위에 `// swiftlint:disable:next <규칙> - 이유`를 붙이고 리뷰에서 확인한다.
+  tca_full_action_reduce:
+    name: "전체 Action reduce 금지"
+    regex: 'func\s+reduce\s*\([^)]*\baction:\s*Action\s*\)'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "전체 Action을 받는 reduce(into:action:)는 Reducer 요구사항과 겹친다. routing은 body의 Reduce에 두고 역할별 Action으로 나눈다"
+    severity: error
+  tca_effect_factory:
+    name: "Effect factory 금지"
+    regex: 'func\s+(?!reduce\b)\w+\s*(?:<[^>\n]*>)?\s*\([^{]*?\)\s*(?:async\s+)?(?:throws\s+)?->\s*Effect<'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Effect를 함수로 감추지 않는다. 그 Action case에 직접 쓰거나 response 시작 case 한 곳에서 실행한다"
+    severity: error
+  bool_presentation:
+    name: "Bool presentation 금지"
+    regex: '\.(?:sheet|fullScreenCover|alert|popover|confirmationDialog)\((?:[^()]|\([^()]*\))*?\bisPresented:'
+    excluded_match_kinds: [comment, doccomment]
+    message: "presentation은 isPresented 대신 item 기반 API와 scoped Store로 연결한다"
+    severity: error
+  view_builder_extraction:
+    name: "View 추출은 중첩 View 타입으로"
+    regex: '(?:private|fileprivate)\s+(?:static\s+)?(?:func\s+\w+[^{]*?->\s*some\s+View\b|var\s+\w+\s*:\s*some\s+View\b)|@ViewBuilder\s+(?:(?:private|fileprivate|internal|public|static)\s+)*var\s+(?!body\b)\w+'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "독립된 UI 영역은 private func나 @ViewBuilder 계산 프로퍼티가 아니라 중첩 View 타입으로 나눈다"
+    severity: error
+  localization_wrapper:
+    name: "현지화 wrapper 금지"
+    regex: '\bNSLocalizedString\s*\(|\bL10n\b'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Xcode가 생성한 LocalizedStringResource 심벌을 쓴다"
+    severity: error
+  test_display_name:
+    name: "@Test 이름"
+    regex: '@Test\b(?!\s*\(\s*")'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "@Test(\"...\")에 기대하는 결과를 쓴다"
+    severity: error
+  no_task_detached:
+    name: "Task.detached 금지"
+    regex: '\bTask\.detached\b'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Task.detached를 쓰지 않는다. 무거운 작업은 함수를 async로 만든다. 꼭 필요하면 swiftlint:disable:next로 이유를 남긴다"
+    severity: error

@@ -4,3 +4,35 @@ included:
   - Project/App
 excluded:
   - Project/App/Derived
+
+# 이 제품의 폴더·파일 이름 관례에 묶인 구조 규칙. 공통 규칙은 .swiftlint.base.yml 에 있다.
+custom_rules:
+  reducer_in_feature_file:
+    name: "@Reducer는 Feature 파일에"
+    included: '.*/Presentation/Sources/.*\.swift$'
+    excluded: '.*\.Feature\.swift$'
+    regex: '@Reducer\b'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "@Reducer는 <Screen>.<Part>.Feature.swift 파일에 둔다"
+    severity: error
+  feature_no_ui_import:
+    name: "Feature는 UI 프레임워크를 모른다"
+    included: '.*\.Feature\.swift$'
+    regex: '^[ \t]*(?:@\w+[ \t]+)*import[ \t]+(?:(?:struct|class|enum|protocol|func|var|let|typealias)[ \t]+)?+(?:SwiftUI|UIKit)\b'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Feature는 SwiftUI와 UIKit을 import하지 않는다. 리소스 매핑은 View가, 플랫폼 API는 Dependency/Native의 Client가 맡는다"
+    severity: error
+  domain_import_boundary:
+    name: "Domain import 경계"
+    included: '.*/Domain/Sources/.*\.swift$'
+    regex: '^[ \t]*(?:@\w+[ \t]+)*import[ \t]+(?:(?:struct|class|enum|protocol|func|var|let|typealias)[ \t]+)?+(?!(?:Foundation|Common)\b)\w+'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Domain은 Foundation과 Common만 import한다. UI·저장 프레임워크와 다른 레이어를 모른다"
+    severity: error
+  presentation_no_swiftdata:
+    name: "Presentation은 SwiftData를 모른다"
+    included: '.*/Presentation/.*\.swift$'
+    regex: '^[ \t]*import[ \t]+SwiftData\b|@Query\b|\.modelContainer\b|\.modelContext\b'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Presentation은 SwiftData를 쓰지 않는다. 저장은 Domain 계약과 Data 구현을 거친다"
+    severity: error
