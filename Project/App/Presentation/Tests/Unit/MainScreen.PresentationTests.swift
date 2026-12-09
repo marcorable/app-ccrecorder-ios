@@ -125,9 +125,11 @@ extension MainScreenPresentationTests {
         }
     }
 
-    @Test("설정으로 이동하면 녹음 진입 상태를 유지하지 않는다")
+    @Test("설정으로 이동하면 설정 앱을 열고 녹음 진입 상태를 유지하지 않는다")
     func openingSettingsLeavesRecordingEntryIdle() async {
         // given
+        let settingsURL = URL(string: "app-settings:")
+        let openedURL = LockIsolated<URL?>(nil)
         var state: MainScreen.Root.Feature.State = .init()
         state.onboard = nil
         state.alert = .permissionDenied
@@ -135,7 +137,11 @@ extension MainScreenPresentationTests {
             initialState: state,
             reducer: { MainScreen.Root.Feature() },
             withDependencies: {
-                $0.openURL = .init { _ in true }
+                $0.appInfo.settingsURL = { settingsURL }
+                $0.openURL = .init { url in
+                    openedURL.setValue(url)
+                    return true
+                }
             }
         )
 
@@ -143,6 +149,8 @@ extension MainScreenPresentationTests {
         await store.send(.alert(.presented(.openSettingsTapped))) {
             $0.alert = nil
         }
+        await store.finish()
+        #expect(openedURL.value == settingsURL)
         #expect(store.state.recordingEntryPhase == .idle)
         #expect(store.state.record == nil)
     }

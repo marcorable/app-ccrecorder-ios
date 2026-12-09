@@ -1,5 +1,4 @@
 
-import UIKit
 import Foundation
 
 import Domain
@@ -11,6 +10,7 @@ extension MainScreen.Root {
     struct Feature {
         @Dependency(\.navigator) private var navigator
         @Dependency(\.openURL) private var openURL
+        @Dependency(\.appInfo) private var appInfo
         @Dependency(\.audioSession) private var audioSession
         @Dependency(\.recordingUsecase) private var recordingUsecase
 
@@ -288,7 +288,7 @@ extension MainScreen.Root.Feature {
             case .openSettingsTapped:
                 state.recordingEntryPhase = .idle
                 return .run { _ in
-                    guard let url = URL(string: UIApplication.openSettingsURLString) else {
+                    guard let url = appInfo.settingsURL() else {
                         return
                     }
                     await openURL(url)
