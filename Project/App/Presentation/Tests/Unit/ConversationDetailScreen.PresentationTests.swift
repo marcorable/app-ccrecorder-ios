@@ -30,7 +30,11 @@ extension ConversationDetailScreenPresentationTests {
     @Test("화면이 나타나면 Conversation을 한 번 불러와 Editor와 재생 패널에 필요한 값만 전달한다")
     func appearedLoadsConversationByID() async {
         // given
-        let store = makeStore(notes: [note])
+        let gates = LoadingGates()
+        let store = makeStore(
+            notes: [note],
+            gates: gates
+        )
 
         // when, then
         await store.send(.view(.appeared))
@@ -38,19 +42,11 @@ extension ConversationDetailScreenPresentationTests {
         await store.withExhaustivity(.off) {
             await store.receive(\.response.conversationLoaded)
         }
-        await store.receive(\.editor.parent.conversationLoaded) {
-            $0.editor.createdDate = self.conversation.createdDate
-            $0.editor.title = self.conversation.title
-            $0.editor.topic = self.conversation.topic
-            $0.editor.isLoading = true
-        }
-        await store.receive(\.playbackPanel.parent.conversationLoaded)
-        await store.receive(\.editor.response.notesLoading)
-        await store.withExhaustivity(.off) {
-            await store.finish()
-            await store.skipReceivedActions()
-        }
-        #expect(store.state.editor.rows == [row])
+        await receiveConversationLoadedEffects(
+            in: store,
+            gates: gates,
+            rows: [row]
+        )
         #expect(store.state.alert == .playbackFailed(
             message: "녹음 파일을 준비하지 못했습니다"
         ))
@@ -163,11 +159,16 @@ extension ConversationDetailScreenPresentationTests {
         // given
         let updates = ConversationUpdates()
         let clock = TestClock<Duration>()
+        let gates = LoadingGates()
         let store = makeStore(
             clock: clock,
-            update: { await updates.append($0) }
+            update: { await updates.append($0) },
+            gates: gates
         )
-        await loadConversation(into: store)
+        await loadConversation(
+            into: store,
+            gates: gates
+        )
 
         // when, then
         await store.send(.editor(.view(.titleChanged("수정된 제목")))) {
@@ -199,11 +200,16 @@ extension ConversationDetailScreenPresentationTests {
         // given
         let updates = SuspendedConversationUpdates()
         let clock = TestClock<Duration>()
+        let gates = LoadingGates()
         let store = makeStore(
             clock: clock,
-            update: { await updates.append($0) }
+            update: { await updates.append($0) },
+            gates: gates
         )
-        await loadConversation(into: store)
+        await loadConversation(
+            into: store,
+            gates: gates
+        )
 
         // when, then
         await store.send(.editor(.view(.titleChanged("첫 번째 제목")))) {
@@ -259,11 +265,16 @@ extension ConversationDetailScreenPresentationTests {
         // given
         let updates = ConversationUpdates()
         let clock = TestClock<Duration>()
+        let gates = LoadingGates()
         let store = makeStore(
             clock: clock,
-            update: { await updates.append($0) }
+            update: { await updates.append($0) },
+            gates: gates
         )
-        await loadConversation(into: store)
+        await loadConversation(
+            into: store,
+            gates: gates
+        )
 
         // when, then
         await store.withExhaustivity(.off) {
@@ -307,7 +318,8 @@ private extension ConversationDetailScreenPresentationTests {
         notes: [Note] = [],
         clock: TestClock<Duration>? = nil,
         update: @escaping @Sendable (Conversation) async throws -> Void = { _ in },
-        pop: @escaping @Sendable () async -> Void = {}
+        pop: @escaping @Sendable () async -> Void = {},
+        gates: LoadingGates? = nil
     ) -> TestStoreOf<ConversationDetailScreen.Root.Feature> {
         let store: TestStoreOf<ConversationDetailScreen.Root.Feature> = .init(
             initialState: state ?? .init(conversationID: conversation.id),
@@ -323,13 +335,17 @@ private extension ConversationDetailScreenPresentationTests {
                 $0.managingConversationUsecase = .init(
                     conversations: { .success([]) },
                     conversation: { _ in .success(conversation) },
-                    notes: { _ in .success(notes) },
+                    notes: { _ in
+                        await gates?.notes.wait()
+                        return .success(notes)
+                    },
                     update: update,
                     deleteConversations: { _ in .success(()) },
                     addNote: { _, _ in conversation },
                     deleteNotes: { _, _ in conversation }
                 )
                 $0.playingRecordUsecase.prepare = { _ in
+                    await gates?.prepare.wait()
                     throw TestError.failed
                 }
                 $0.playingRecordUsecase.finish = {}
@@ -340,12 +356,47 @@ private extension ConversationDetailScreenPresentationTests {
     }
 
     func loadConversation(
-        into store: TestStoreOf<ConversationDetailScreen.Root.Feature>
+        into store: TestStoreOf<ConversationDetailScreen.Root.Feature>,
+        gates: LoadingGates
     ) async {
         await store.withExhaustivity(.off) {
             await store.send(.response(.conversationLoaded(.success(conversation))))
-            await store.finish()
-            await store.skipReceivedActions()
+        }
+        await receiveConversationLoadedEffects(
+            in: store,
+            gates: gates,
+            rows: []
+        )
+    }
+
+    /// 대화를 불러온 뒤 함께 도는 노트 불러오기와 재생 준비를 정한 순서로 끝내며 모든 Action을 확인한다.
+    func receiveConversationLoadedEffects(
+        in store: TestStoreOf<ConversationDetailScreen.Root.Feature>,
+        gates: LoadingGates,
+        rows: [NoteBoard.Row.ViewModel]
+    ) async {
+        await store.receive(\.editor.parent.conversationLoaded) {
+            $0.editor.createdDate = self.conversation.createdDate
+            $0.editor.title = self.conversation.title
+            $0.editor.topic = self.conversation.topic
+            $0.editor.isLoading = true
+        }
+        await store.receive(\.playbackPanel.parent.conversationLoaded)
+        await store.receive(\.editor.response.notesLoading)
+        await store.receive(\.playbackPanel.response.audioSessionUpdates)
+
+        await gates.notes.open()
+        await store.receive(\.editor.response.notesLoaded) {
+            $0.editor.isLoading = false
+            $0.editor.rows = rows
+        }
+
+        await gates.prepare.open()
+        await store.receive(\.playbackPanel.response.prepared)
+        await store.receive(\.playbackPanel.delegate.failed) {
+            $0.alert = .playbackFailed(
+                message: "녹음 파일을 준비하지 못했습니다"
+            )
         }
     }
 
@@ -362,6 +413,32 @@ private extension ConversationDetailScreenPresentationTests {
 
         func values() -> [Conversation] {
             conversations
+        }
+    }
+
+    struct LoadingGates {
+        let notes = Gate()
+        let prepare = Gate()
+    }
+
+    /// 열릴 때까지 호출한 쪽을 멈춰 두어 비동기 처리가 끝나는 순서를 테스트가 정한다.
+    actor Gate {
+        private var isOpen = false
+        private var waiters: [CheckedContinuation<Void, Never>] = []
+
+        func wait() async {
+            guard !isOpen else {
+                return
+            }
+            await withCheckedContinuation { continuation in
+                waiters.append(continuation)
+            }
+        }
+
+        func open() {
+            isOpen = true
+            waiters.forEach({ $0.resume() })
+            waiters.removeAll()
         }
     }
 
