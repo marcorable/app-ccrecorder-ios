@@ -288,6 +288,41 @@ extension ConversationDetailScreenPlaybackPanelTests {
         #expect(await playback.finishCallCount == 1)
     }
 
+    @Test("재생을 준비하는 중 상세 화면을 떠나면 준비와 오디오 세션 구독을 멈춘다")
+    func disappearingWhilePreparingCancelsRunningEffects() async {
+        // given
+        let clock = TestClock<Duration>()
+        let events = AudioSessionEventSource()
+        let playback = PlaybackSpy()
+        let store = TestStore(
+            initialState: ConversationDetailScreen.PlaybackPanel.Feature.State(),
+            reducer: {
+                ConversationDetailScreen.PlaybackPanel.Feature()
+            },
+            withDependencies: {
+                $0.continuousClock = clock
+                $0.audioSession.activate = {}
+                $0.audioSession.events = { events.stream }
+                $0.playingRecordUsecase.prepare = { _ in
+                    try await clock.sleep(for: .seconds(10))
+                }
+                $0.playingRecordUsecase.finish = { await playback.finish() }
+            }
+        )
+        await store.send(.parent(.conversationLoaded(
+            fileName: "recording.m4a",
+            pins: []
+        )))
+        await store.receive(\.response.audioSessionUpdates)
+
+        // when, then
+        await store.send(.parent(.conversationDetailDisappeared)) {
+            $0.isTerminated = true
+        }
+        await store.finish()
+        #expect(await playback.finishCallCount == 1)
+    }
+
     @Test("AVAudioSession 알림을 인터럽션과 장치 연결 해제 이벤트로 변환한다")
     func convertsAudioSessionNotificationsToEvents() {
         let began = Notification(
