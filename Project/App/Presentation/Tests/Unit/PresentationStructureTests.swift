@@ -28,9 +28,7 @@ extension PresentationStructureTests {
             .filter({ $0.lastPathComponent != "PresentationFactory.swift" })
             .filter({ file in
                 let source = try String(contentsOf: file, encoding: .utf8)
-                let bodyBeforePreview = source.range(of: "#Preview")
-                    .map({ String(source[..<$0.lowerBound]) }) ?? source
-                return bodyBeforePreview.contains("initialState:")
+                return Self.removingPreviewBlocks(from: source).contains("initialState:")
             })
             .map(Self.relativePath)
 
@@ -39,6 +37,27 @@ extension PresentationStructureTests {
             violations.isEmpty,
             "Store를 PresentationFactory나 #Preview 밖에서 만든다: \(violations)"
         )
+    }
+
+    @Test("#Preview 블록만 검사에서 빼고 그 뒤의 코드와 주석 속 #Preview는 남긴다")
+    func previewBlockRemoval() {
+        // given
+        let source = """
+        struct Screen {}
+        // #Preview 안내
+        #Preview("기본") {
+            Screen(store: .init(initialState: .init()) { Feature() })
+        }
+        let store = Store(initialState: .init()) { Feature() }
+        """
+
+        // when
+        let result = Self.removingPreviewBlocks(from: source)
+
+        // then
+        #expect(!result.contains("Screen(store:"))
+        #expect(result.contains("let store = Store(initialState:"))
+        #expect(result.contains("// #Preview 안내"))
     }
 
     @Test("Feature 파일은 같은 폴더의 View 파일과 화면 폴더 이름을 따른다")
@@ -86,6 +105,25 @@ extension PresentationStructureTests {
         return enumerator.allObjects
             .compactMap({ $0 as? URL })
             .filter({ $0.pathExtension == "swift" })
+    }
+
+    static func removingPreviewBlocks(from source: String) -> String {
+        var remaining = Substring(source)
+        var result = ""
+        while let start = remaining.firstRange(of: /(?m)^[ \t]*#Preview\b/)?.lowerBound,
+              let open = remaining[start...].firstIndex(of: "{") {
+            result += remaining[..<start]
+            var depth = 0
+            var index = open
+            while index < remaining.endIndex {
+                if remaining[index] == "{" { depth += 1 }
+                if remaining[index] == "}" { depth -= 1 }
+                index = remaining.index(after: index)
+                if depth == 0 { break }
+            }
+            remaining = remaining[index...]
+        }
+        return result + remaining
     }
 
     static func relativePath(_ file: URL) -> String {
