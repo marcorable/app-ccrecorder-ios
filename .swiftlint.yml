@@ -18,7 +18,7 @@ custom_rules:
   feature_no_ui_import:
     name: "Feature는 UI 프레임워크를 모른다"
     included: '.*\.Feature\.swift$'
-    regex: '^[ \t]*(?:@\w+[ \t]+)*import[ \t]+(?:SwiftUI|UIKit)\b'
+    regex: '^[ \t]*(?:@\w+[ \t]+)*import[ \t]+(?:(?:struct|class|enum|protocol|func|var|let|typealias)[ \t]+)?+(?:SwiftUI|UIKit)\b'
     excluded_match_kinds: [comment, doccomment, string]
     message: "Feature는 SwiftUI와 UIKit을 import하지 않는다. 리소스 매핑은 View가, 플랫폼 API는 Dependency/Native의 Client가 맡는다"
     severity: error
