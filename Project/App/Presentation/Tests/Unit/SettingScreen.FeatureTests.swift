@@ -21,20 +21,34 @@ struct SettingScreenFeatureTests {
         }
     }
 
-    @Test("버전 정보가 없는 번들이면 알 수 없음으로 표시한다")
-    func appVersionMissing() throws {
-        let emptyBundleURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try FileManager.default.createDirectory(
-            at: emptyBundleURL,
-            withIntermediateDirectories: true
+    @Test("화면이 나타나면 앱 버전을 표시한다")
+    func appVersionShown() async {
+        let store = TestStore(
+            initialState: SettingScreen.Root.Feature.State(),
+            reducer: { SettingScreen.Root.Feature() },
+            withDependencies: {
+                $0.appInfo.version = { "1.2.3" }
+            }
         )
-        defer { try? FileManager.default.removeItem(at: emptyBundleURL) }
-        let bundle = try #require(Bundle(url: emptyBundleURL))
 
-        let state = SettingScreen.Root.Feature.State(bundle: bundle)
+        await store.send(.view(.appeared)) {
+            $0.appVersion = "1.2.3"
+        }
+    }
 
-        #expect(state.appVersion == "알 수 없음")
+    @Test("앱 버전을 알 수 없으면 알 수 없음으로 표시한다")
+    func appVersionMissing() async {
+        let store = TestStore(
+            initialState: SettingScreen.Root.Feature.State(),
+            reducer: { SettingScreen.Root.Feature() },
+            withDependencies: {
+                $0.appInfo.version = { nil }
+            }
+        )
+
+        await store.send(.view(.appeared)) {
+            $0.appVersion = "알 수 없음"
+        }
     }
 
 }

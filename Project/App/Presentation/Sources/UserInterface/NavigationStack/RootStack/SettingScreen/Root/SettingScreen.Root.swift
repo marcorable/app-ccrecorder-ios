@@ -10,10 +10,11 @@ enum SettingScreen {
         var body: some View {
             Form {
                 GeneralSection(store: store)
-                InformationSection(appVersion: store.appVersion)
+                InformationSection(appVersion: store.appVersion ?? "")
             }
             .navigationTitle(String(localized: .SettingScreen.titleNavigation))
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear { store.send(.view(.appeared)) }
             .fullScreenCover(
                 item: $store.scope(
                     state: \.tutorial,
