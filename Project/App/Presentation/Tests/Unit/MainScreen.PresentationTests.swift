@@ -158,18 +158,12 @@ extension MainScreenPresentationTests {
     @Test("녹음 화면 진입 직전에 권한이 사라지면 화면을 닫고 권한 안내를 표시한다")
     func unavailableAuthorizationFromRecordClosesScreen() async {
         // given
-        let spy = CallSpy()
         var state: MainScreen.Root.Feature.State = .init()
         state.onboard = nil
         state.record = .init(conversationInfo: .init(title: "영어 회화"))
         let store: TestStoreOf<MainScreen.Root.Feature> = .init(
             initialState: state,
-            reducer: { MainScreen.Root.Feature() },
-            withDependencies: {
-                $0.recordingUsecase.cancel = {
-                    await spy.call()
-                }
-            }
+            reducer: { MainScreen.Root.Feature() }
         )
 
         // when, then
@@ -178,7 +172,6 @@ extension MainScreenPresentationTests {
             $0.alert = .permissionDenied
         }
         await store.finish()
-        #expect(await spy.callCount == 1)
     }
 
     @Test("노트를 선택하면 노트 상세 화면 상태를 생성한다")
@@ -420,7 +413,6 @@ extension MainScreenPresentationTests {
     @Test("녹음 화면을 닫으면 선택한 노트 목록만 다시 불러온다")
     func recordDismissReloadsSelectedList() async {
         // given
-        let spy = CallSpy()
         var state: MainScreen.Root.Feature.State = .init()
         state.onboard = nil
         state.record = .init(conversationInfo: .init(title: "영어 회화"))
@@ -430,9 +422,6 @@ extension MainScreenPresentationTests {
             reducer: { MainScreen.Root.Feature() },
             withDependencies: {
                 $0.managingNoteUsecase.loadNotes = { .success([]) }
-                $0.recordingUsecase.cancel = {
-                    await spy.call()
-                }
             }
         )
 
@@ -450,43 +439,6 @@ extension MainScreenPresentationTests {
             }
         }
         #expect(store.state.noteList.rows == [])
-        #expect(await spy.callCount == 1)
-    }
-
-    @Test("저장을 완료한 녹음 화면을 닫으면 녹음을 취소하지 않는다")
-    func finishedRecordDismissDoesNotCancelRecording() async {
-        // given
-        let spy = CallSpy()
-        var state: MainScreen.Root.Feature.State = .init()
-        state.onboard = nil
-        state.record = .init(conversationInfo: .init(title: "영어 회화"))
-        state.record?.recordingPanel.phase = .finished
-        let store: TestStoreOf<MainScreen.Root.Feature> = .init(
-            initialState: state,
-            reducer: { MainScreen.Root.Feature() },
-            withDependencies: {
-                $0.managingConversationUsecase.conversations = { .success([]) }
-                $0.recordingUsecase.cancel = {
-                    await spy.call()
-                }
-            }
-        )
-
-        // when, then
-        await store.send(.record(.dismiss)) {
-            $0.record = nil
-        }
-        await store.receive(\.conversationList.view.reload) {
-            $0.conversationList.isLoading = true
-        }
-        await store.receive(\.conversationList.response.conversationsLoading)
-        await store.withExhaustivity(.off) {
-            await store.receive(\.conversationList.response.conversationsLoaded) {
-                $0.conversationList.isLoading = false
-            }
-        }
-        #expect(store.state.conversationList.rows == [])
-        #expect(await spy.callCount == 0)
     }
 
 }
@@ -496,14 +448,6 @@ private actor RouteSpy {
 
     func push(_ route: RootStack.Route) {
         routes.append(route)
-    }
-}
-
-private actor CallSpy {
-    private(set) var callCount = 0
-
-    func call() {
-        callCount += 1
     }
 }
 

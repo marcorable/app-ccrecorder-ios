@@ -68,10 +68,6 @@ extension RecordScreen.Root.Feature {
         var isLoading: Bool {
             recordingPanel.isLoading
         }
-
-        var isFinished: Bool {
-            recordingPanel.isFinished
-        }
     }
 
     @CasePathable

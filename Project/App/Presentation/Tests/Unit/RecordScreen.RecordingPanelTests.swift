@@ -88,11 +88,19 @@ extension RecordScreenRecordingPanelTests {
     @Test("마이크 권한이 없으면 부모 화면에 진입 실패를 알린다")
     func deniedPermissionDelegatesUnavailableAuthorization() async {
         // given
+        let preparation = RecordingPanelCallSpy()
+        let cancellation = RecordingPanelCallSpy()
         let store: TestStoreOf<RecordScreen.RecordingPanel.Feature> = .init(
             initialState: .init(),
             reducer: { RecordScreen.RecordingPanel.Feature() },
             withDependencies: {
                 $0.audioSession.authorizationStatus = { .denied }
+                $0.recordingUsecase.prepare = {
+                    await preparation.call()
+                }
+                $0.recordingUsecase.cancel = {
+                    await cancellation.call()
+                }
             }
         )
 
@@ -102,6 +110,9 @@ extension RecordScreenRecordingPanelTests {
             $0.phase = .finished
         }
         await store.receive(\.delegate.authorizationUnavailable)
+        await store.finish()
+        #expect(await preparation.callCount == 0)
+        #expect(await cancellation.callCount == 0)
     }
 
     @Test("녹음 준비에 성공하면 대기 상태가 된다")

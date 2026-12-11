@@ -12,7 +12,6 @@ extension MainScreen.Root {
         @Dependency(\.openURL) private var openURL
         @Dependency(\.appInfo) private var appInfo
         @Dependency(\.audioSession) private var audioSession
-        @Dependency(\.recordingUsecase) private var recordingUsecase
 
         var body: some ReducerOf<Self> {
             Scope(
@@ -45,22 +44,13 @@ extension MainScreen.Root {
                         return reduce(into: &state, action: action)
 
                     case .record(.dismiss):
-                        let reloadEffect: Effect<Action> = switch state.selectedTab {
+                        switch state.selectedTab {
                             case .conversationList:
-                                .send(.conversationList(.view(.reload)))
+                                return .send(.conversationList(.view(.reload)))
 
                             case .noteList:
-                                .send(.noteList(.view(.reload)))
+                                return .send(.noteList(.view(.reload)))
                         }
-                        guard state.record?.isFinished == false else {
-                            return reloadEffect
-                        }
-                        return .merge(
-                            .run { _ in
-                                await recordingUsecase.cancel()
-                            },
-                            reloadEffect
-                        )
 
                     case .onboard(.dismiss):
                         state.$isFirstLaunched.withLock { $0 = false }
@@ -235,9 +225,7 @@ extension MainScreen.Root.Feature {
                 state.recordingEntryPhase = .idle
                 state.record = nil
                 state.alert = .permissionDenied
-                return .run { _ in
-                    await recordingUsecase.cancel()
-                }
+                return .none
         }
     }
 
