@@ -92,6 +92,40 @@ extension RecordScreenFeatureTests {
         #expect(dismissal.callCount == 1)
     }
 
+    @Test("실패 뒤 닫기를 누르면 녹음물을 폐기한 뒤 화면을 닫는다")
+    func closeAfterFailureDiscardsRecordingBeforeDismissal() async {
+        // given
+        let cancellation = CallSpy()
+        let dismissal = DismissSpy()
+        var state: RecordScreen.Root.Feature.State = .init(conversationInfo: .init(title: "영어 회화"))
+        state.alert = .prepareFailed
+        let store: TestStoreOf<RecordScreen.Root.Feature> = .init(
+            initialState: state,
+            reducer: { RecordScreen.Root.Feature() },
+            withDependencies: {
+                $0.dismiss = DismissEffect {
+                    dismissal.call()
+                }
+                $0.recordingUsecase.cancel = {
+                    await cancellation.call()
+                }
+            }
+        )
+
+        // when, then
+        await store.send(.alert(.presented(.closeAfterFailure))) {
+            $0.alert = nil
+        }
+        await store.receive(\.recordingPanel.parent.discardConfirmed) {
+            $0.recordingPanel.phase = .finished
+        }
+        await store.receive(\.recordingPanel.response.recordingDiscarding)
+        await store.receive(\.recordingPanel.delegate.recordingDiscarded)
+        await store.finish()
+        #expect(await cancellation.callCount == 1)
+        #expect(dismissal.callCount == 1)
+    }
+
     @Test("녹음 저장을 확정하면 화면 입력으로 대화를 저장한 뒤 화면을 닫는다")
     func confirmedSavePersistsConversationBeforeDismissal() async {
         // given
