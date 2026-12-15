@@ -29,7 +29,9 @@ xcodebuild test \
 - UI 테스트는 `-testPlan Local-UI`로 실행한다. 실행 시간이 길어 화면 흐름을 바꿨을 때만 돌린다.
 - 시뮬레이터 이름과 OS가 없으면 `xcrun simctl list devices available`로 확인해 바꾼다.
 - 실제 마이크가 필요한 `AudioRecorderTests`는 권한이 없으면 건너뛴다. 건너뛴 테스트는 통과로 적지 않는다.
-- `develop` 대상 PR은 GitHub Actions(`.github/workflows/ci.yml`)의 `Build and Test` 체크가 통과해야 merge된다. 빌드와 `CI-Unit` 테스트를 돌리고, lint는 빌드 단계에서 함께 돈다. 배포(CD)는 Xcode Cloud가 맡는다.
+- CI는 PR에서만 돈다. `develop` 대상 PR은 GitHub Actions(`.github/workflows/ci.yml`)의 `Build and Test` 체크가 통과해야 merge된다. 빌드와 `CI-Unit` 테스트를 돌리고, lint는 빌드 단계에서 함께 돈다.
+- CD는 `release`로 merge될 때 Xcode Cloud가 돌린다.
+- 그래서 `develop`에 merge된 커밋에는 GitHub 체크가 없다. `develop` 대상 PR은 merge 뒤에 기다릴 CI·CD가 없으며, PR의 `Build and Test` 통과로 CI 확인을 마친다. Developer 이슈는 merge를 확인하면 바로 마무리한다.
 
 ## 코드 스타일
 
