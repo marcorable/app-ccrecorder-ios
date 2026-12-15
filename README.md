@@ -25,9 +25,9 @@
 ## v2 화면
 
 <p align="center">
-  <img src="Docs/Images/v2-conversations.png" alt="대화 목록" width="260">
-  <img src="Docs/Images/v2-recording.png" alt="녹음" width="260">
-  <img src="Docs/Images/v2-settings.png" alt="설정" width="260">
+  <img src="docs/Images/v2-conversations.png" alt="대화 목록" width="260">
+  <img src="docs/Images/v2-recording.png" alt="녹음" width="260">
+  <img src="docs/Images/v2-settings.png" alt="설정" width="260">
 </p>
 
 ## 저장소 구성
@@ -43,7 +43,7 @@ Project/App/
 ├── Tests/               # 테스트 플랜과 Unit/UI 테스트
 └── Project.swift        # Tuist 프로젝트 정의
 
-Docs/                    # 개발 문서와 v2 이미지
+docs/                    # 개발 문서와 v2 이미지
 ```
 
 ## 기술 구성
@@ -110,9 +110,9 @@ xcodebuild test \
 
 ```
 
-실제 마이크 입력이 필요한 테스트와 CI 운영 기준은 [테스트 운영 문서](Docs/Testing.md)를 참고하세요.
+실제 마이크 입력이 필요한 테스트와 CI 운영 기준은 [테스트 운영 문서](docs/Testing.md)를 참고하세요.
 
-Firebase Crashlytics와 Analytics의 환경별 수집 정책, DebugView·테스트 크래시 검증, 개인정보 공개 검토는 [Firebase 관측성 운영 문서](Docs/FirebaseObservability.md)를 참고하세요.
+Firebase Crashlytics와 Analytics의 환경별 수집 정책, DebugView·테스트 크래시 검증, 개인정보 공개 검토는 [Firebase 관측성 운영 문서](docs/FirebaseObservability.md)를 참고하세요.
 
 ## v1 데이터 마이그레이션
 
