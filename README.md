@@ -110,7 +110,7 @@ xcodebuild test \
 
 ```
 
-실제 마이크 입력이 필요한 테스트와 CI 운영 기준은 [테스트 운영 문서](docs/Testing.md)를 참고하세요.
+테스트 대상, UI 테스트, 릴리스 QA 기준은 [테스트 운영 문서](docs/Testing.md)를 참고하세요.
 
 Firebase Crashlytics와 Analytics의 환경별 수집 정책, DebugView·테스트 크래시 검증, 개인정보 공개 검토는 [Firebase 관측성 운영 문서](docs/FirebaseObservability.md)를 참고하세요.
 
