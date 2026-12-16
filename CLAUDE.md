@@ -34,6 +34,13 @@ xcodebuild test \
 - CD는 `release`로 merge될 때 Xcode Cloud가 돌린다.
 - 그래서 `develop`에 merge된 커밋에는 GitHub 체크가 없다. `develop` 대상 PR은 merge 뒤에 기다릴 CI·CD가 없으며, PR의 `Build and Test` 통과로 CI 확인을 마친다. Developer 이슈는 merge를 확인하면 바로 마무리한다.
 
+## 놓치기 쉬운 것
+
+- `DataFactory`의 Repository(`recordFileRepository` 제외)와 `DomainFactory`의 Usecase는 `weak static`으로 공유한다. 기존 인스턴스가 살아 있으면 새로 넘긴 인자는 무시된다.
+- 의존성 수와 생성된 라이선스 수가 다르면 빌드가 실패한다. 의존성을 바꾸면 빌드로 갱신된 `Settings.bundle`도 함께 커밋한다.
+- 새 테스트 타깃은 `Project.swift`뿐 아니라 `Project/App/Tests/Plans/`의 `App`과 `CI-Unit` 플랜에도 등록한다. 빠지면 CI에서 돌지 않는다.
+- 기획 문서(PRD, 기능명세서)는 `docs/product/`에 있다.
+
 ## 코드 스타일
 
 - 기준 Feature: `Project/App/Presentation/Sources/UserInterface/Sheet/RecordScreen/` (테스트: `Project/App/Presentation/Tests/Unit/RecordScreen.*Tests.swift`)
