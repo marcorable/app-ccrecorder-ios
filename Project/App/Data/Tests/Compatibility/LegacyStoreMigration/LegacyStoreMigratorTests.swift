@@ -64,12 +64,13 @@ extension LegacyStoreMigratorTests {
         let noteID = UUID()
         let partyID = UUID()
         let createdDate = Date(timeIntervalSince1970: 1_700_000_000)
-        try makeV2Fixture(
+        let v2Container = try makeV2Fixture(
             conversationID: conversationID,
             noteID: noteID,
             partyID: partyID,
             createdDate: createdDate
         )
+        defer { withExtendedLifetime(v2Container) {} }
         let fileURL = currentRecordDirectoryURL.appendingPathComponent("v2.m4a")
         try Data("v2-recording".utf8).write(to: fileURL)
         let originalStore = try storeSnapshot(at: v2StoreURL)
@@ -121,12 +122,13 @@ extension LegacyStoreMigratorTests {
         let conversationID = UUID()
         let noteID = UUID()
         let partyID = UUID()
-        try makeV2Fixture(
+        let v2Container = try makeV2Fixture(
             conversationID: conversationID,
             noteID: noteID,
             partyID: partyID,
             createdDate: .now
         )
+        defer { withExtendedLifetime(v2Container) {} }
         try makeV1Fixture(
             conversations: [
                 .init(
@@ -304,12 +306,13 @@ extension LegacyStoreMigratorTests {
         defer { cleanUp() }
 
         // given
-        try makeV2Fixture(
+        let v2Container = try makeV2Fixture(
             conversationID: UUID(),
             noteID: UUID(),
             partyID: UUID(),
             createdDate: .now
         )
+        defer { withExtendedLifetime(v2Container) {} }
         try Data("not-a-store".utf8).write(to: v1StoreURL)
 
         // when
@@ -500,12 +503,13 @@ extension LegacyStoreMigratorTests {
         defer { cleanUp() }
 
         // given
-        try makeV2Fixture(
+        let v2Container = try makeV2Fixture(
             conversationID: UUID(),
             noteID: UUID(),
             partyID: UUID(),
             createdDate: .now
         )
+        defer { withExtendedLifetime(v2Container) {} }
         _ = makeSUT().migrate(into: destinationContainer)
         let context = destinationContainer.mainContext
         for marker in try context.fetch(FetchDescriptor<LegacyStoreMigrationRecord>()) {
@@ -641,7 +645,7 @@ private extension LegacyStoreMigratorTests {
         noteID: UUID,
         partyID: UUID,
         createdDate: Date
-    ) throws {
+    ) throws -> ModelContainer {
         let schema = Schema(
             [
                 Conversation.self,
@@ -684,6 +688,7 @@ private extension LegacyStoreMigratorTests {
             )
         )
         try container.mainContext.save()
+        return container
     }
 
     func makeV1Fixture(
