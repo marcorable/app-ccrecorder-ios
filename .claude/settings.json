@@ -1,12 +1,15 @@
 {
   "permissions": {
     "deny": [
-      "Edit(/.swiftlint.base.yml)",
-      "Edit(/.swiftformat)",
-      "Edit(/.editorconfig)",
-      "Edit(/.swiftlint.yml)",
       "Edit(/.claude/settings.json)",
-      "Edit(/**/Derived/**)"
+      "Edit(/**/.swiftlint.base.yml)",
+      "Edit(/**/.swiftlint.yml)",
+      "Edit(/**/.swiftformat)",
+      "Edit(/**/.editorconfig)",
+      "Edit(/**/Derived/**)",
+      "Edit(/**/analysis_options.base.yaml)",
+      "Edit(/**/eslint.config.base.js)",
+      "Edit(/**/.prettierrc.json)"
     ]
   },
   "hooks": {
